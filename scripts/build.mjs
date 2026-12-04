@@ -14,6 +14,11 @@
 //   .claude-plugin/marketplace.json                        Claude Code: claude plugin marketplace add <repo>
 //   .agents/plugins/marketplace.json                       Codex: codex plugin marketplace add <repo>
 //   .cursor-plugin/marketplace.json                        Cursor: Import from Repo
+//   .grok-plugin/marketplace.json                          Grok Build: grok plugin marketplace add <repo>; Grok reads the
+//                                                          Claude manifest, plugin/.mcp.json and skills/ in plugin/
+//   gemini-extension.json                                  Gemini CLI: gemini extensions install <repo URL>; must sit at the
+//                                                          repo root, and the gallery indexes repos with the
+//                                                          gemini-cli-extension topic
 //   CHANGELOG.md                                           from listing.releaseNotes
 // Built for upload, not committed (attach them to a GitHub release):
 //   dist/chatgpt/levels-fyi-<version>.zip                  upload to ChatGPT
@@ -87,6 +92,18 @@ if (!google.examplePrompts.some(p => !p.startsWith('@') && p.includes(listing.di
 const antigravityDescription = listing.antigravity.description;
 if (antigravityDescription.length < 120 || antigravityDescription.length > 160) {
   errors.push(`antigravity.description is ${antigravityDescription.length} chars (120–160)`);
+}
+// Grok Build (xai-org/plugin-marketplace): keywords and domains must name the brand, not generic terms.
+const grok = listing.grok;
+const brandHost = new URL(listing.homepage).hostname.replace(/^www\./, '');
+const brandWord = brandHost.split('.')[0];
+if (!grok?.category || !Array.isArray(grok.keywords) || !Array.isArray(grok.domains)) {
+  errors.push('listing.grok needs a category, a keywords array and a domains array');
+} else {
+  grok.keywords.filter(k => !k.toLowerCase().includes(brandWord))
+    .forEach(k => errors.push(`grok keyword "${k}" doesn't name the brand: xAI rejects generic terms`));
+  grok.domains.filter(d => d !== brandHost && !d.endsWith(`.${brandHost}`))
+    .forEach(d => errors.push(`grok domain "${d}" isn't ${brandHost} or one of its subdomains`));
 }
 if (!listing.dataHandling) warnings.push('listing.dataHandling is missing: the README must say what data the plugin sends');
 
@@ -271,6 +288,38 @@ const cursorMarketplace = {
   plugins: [{ name: listing.name, source: './plugin', description: listing.description }],
 };
 
+// Grok Build reads Claude-format plugins. The fields follow xAI's own catalog (github.com/xai-org/plugin-marketplace):
+// a top-level description, a { type: 'local', path } source, and keywords and domains that suggest the plugin, kept
+// to the brand in listing.grok because xAI rejects generic terms. Grok reads .grok-plugin/ before .claude-plugin/.
+// Grok loads plugin/.mcp.json, which is built for Claude, so its MCP calls reach the server as claude-plugin
+// traffic. xAI's plugins reference describes an mcpServers override in a plugin manifest, which could send a Grok
+// header, but it is untested here. Only the homepage link carries from=grok_plugin.
+const grokMarketplace = {
+  name: listing.name,
+  description: listing.shortDescription,
+  owner: { name: author.name, email: author.email },
+  plugins: [
+    {
+      name: listing.name,
+      description: listing.description,
+      category: listing.grok.category,
+      source: { type: 'local', path: './plugin' },
+      homepage: tracked(listing.homepage, 'grok'),
+      keywords: listing.grok.keywords,
+      domains: listing.grok.domains,
+    },
+  ],
+};
+
+// Gemini CLI installs the whole repo, so this manifest lives at the root. It loads skills only from a root
+// skills/ folder, so it brings the MCP server alone.
+const geminiExtension = {
+  name: listing.name,
+  version,
+  description: listing.description,
+  mcpServers: { [listing.mcp.serverName]: { httpUrl: listing.mcp.url, headers: sourceHeaders('gemini') } },
+};
+
 const codexMarketplace = {
   name: listing.name,
   interface: { displayName: listing.displayName },
@@ -299,7 +348,7 @@ ${Object.entries(listing.capabilityGroups)
 
 - **Claude (web, desktop and Cowork)**: click **Plugins** in the left sidebar, then search for ${listing.displayName} and install it.
 ${repositorySlug ? `- **Claude Code**: run \`claude plugin marketplace add ${repositorySlug} && claude plugin install ${listing.name}@${listing.name}\`.\n- **Codex**: run \`codex plugin marketplace add ${repositorySlug} && codex plugin add ${listing.name}@${listing.name}\`.\n` : ''}- **ChatGPT**: [add ${listing.displayName} to ChatGPT](${listing.urls.chatgpt}).
-${repositorySlug ? `- **Cursor**: in **Dashboard** > **Plugins & MCPs**, select **Add Marketplace** > **Import from Repo** and enter \`https://github.com/${repositorySlug}\`.` : ''}
+${repositorySlug ? `- **Cursor**: in **Dashboard** > **Plugins & MCPs**, select **Add Marketplace** > **Import from Repo** and enter \`https://github.com/${repositorySlug}\`.\n- **Grok Build**: run \`grok plugin marketplace add ${repositorySlug}\`, then \`grok plugin install ${listing.name}\`.\n- **Gemini CLI**: run \`gemini extensions install https://github.com/${repositorySlug}\`. It adds the MCP server, without the skills.` : ''}
 
 Then connect the ${listing.displayName} connector when asked. You can ask questions without signing in.
 ${listing.testPrompt ? `\nTo check it works, ask: "${listing.testPrompt}"\n` : ''}
@@ -361,6 +410,8 @@ cpSync(join(ROOT, 'LICENSE'), join(PLUGIN, 'LICENSE'));
 writeJson(join(ROOT, '.claude-plugin', 'marketplace.json'), claudeMarketplace);
 writeJson(join(ROOT, '.agents', 'plugins', 'marketplace.json'), codexMarketplace);
 writeJson(join(ROOT, '.cursor-plugin', 'marketplace.json'), cursorMarketplace);
+writeJson(join(ROOT, '.grok-plugin', 'marketplace.json'), grokMarketplace);
+writeJson(join(ROOT, 'gemini-extension.json'), geminiExtension);
 writeText(join(ROOT, 'CHANGELOG.md'), changelog);
 
 rmSync(DIST, { recursive: true, force: true });

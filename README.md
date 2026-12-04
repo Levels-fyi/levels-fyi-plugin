@@ -22,6 +22,8 @@ This is the free version of Levels.fyi for individuals. It has pay by job family
 | Cursor | **Dashboard** > **Plugins & MCPs** > **Add Marketplace** > **Import from Repo**, then enter `https://github.com/Levels-fyi/levels-fyi-plugin`. For the MCP server only, [add it in one click](https://cursor.com/install-mcp?name=levels-fyi&config=eyJ1cmwiOiJodHRwczovL21jcC5sZXZlbHMuZnlpLyJ9) |
 | Antigravity | Open `antigravity://customizations/marketplaces/antigravity-plugins-partners/plugins/levels-fyi` to install it from the Antigravity Marketplace, or run `agy plugin install https://github.com/Levels-fyi/levels-fyi-plugin` |
 | Kiro | [![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=levels-fyi&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.levels.fyi%2F%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D) |
+| Grok Build | `grok plugin marketplace add Levels-fyi/levels-fyi-plugin`, then `grok plugin install levels-fyi` |
+| Gemini CLI | `gemini extensions install https://github.com/Levels-fyi/levels-fyi-plugin` (adds the MCP server, without the skills) |
 | Gemini | In the Gemini web app, open Settings > [Connected Apps](https://gemini.google.com/apps), click **Add a custom app** and enter `https://mcp.levels.fyi/` (personal Google account in the US) |
 | Any MCP client | Add `https://mcp.levels.fyi/` as a remote MCP server, for example `claude mcp add --transport http levels-fyi https://mcp.levels.fyi/` |
 | Other agents (skills) | `npx skills add Levels-fyi/levels-fyi-plugin`, then add `https://mcp.levels.fyi/` as a remote MCP server, or let the agent connect it on first use |
@@ -57,6 +59,9 @@ Levels.fyi has paid products for compensation, HR and recruiting teams:
 
 `listing.json` is the single source for every listing. The build generates the manifests in `plugin/` and the
 marketplaces from it. Edit the skills in `plugin/skills/`.
+
+Grok Build uses `plugin/.mcp.json`, so its MCP calls reach the server as `claude-plugin` traffic. xAI's plugins
+reference describes an `mcpServers` override in a plugin manifest that could send a Grok header. It is not tested yet.
 
 ```bash
 npm run build:strict   # generate plugin/, the marketplaces and CHANGELOG.md

@@ -1,0 +1,32 @@
+{
+  "name": "levels-fyi",
+  "description": "Salaries, jobs & career advice",
+  "owner": {
+    "name": "Levels.fyi",
+    "email": "team@levels.fyi"
+  },
+  "plugins": [
+    {
+      "name": "levels-fyi",
+      "description": "Salaries, jobs and career insights from 1M+ salaries shared on Levels.fyi, across 100+ roles: benchmark your pay, evaluate and compare offers and counteroffers, check a raise, promotion or merit cycle, compare company levels and locations, search open jobs and add your own salary.",
+      "category": "productivity",
+      "source": {
+        "type": "local",
+        "path": "./plugin"
+      },
+      "homepage": "https://www.levels.fyi/?from=grok_plugin",
+      "keywords": [
+        "levels.fyi",
+        "levels fyi",
+        "levels.fyi salary",
+        "levels.fyi levels",
+        "levels.fyi jobs"
+      ],
+      "domains": [
+        "levels.fyi",
+        "www.levels.fyi",
+        "mcp.levels.fyi"
+      ]
+    }
+  ]
+}

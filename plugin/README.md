@@ -37,6 +37,8 @@ Salaries, jobs and career insights from 1M+ salaries shared on Levels.fyi, acros
 - **Codex**: run `codex plugin marketplace add Levels-fyi/levels-fyi-plugin && codex plugin add levels-fyi@levels-fyi`.
 - **ChatGPT**: [add Levels.fyi to ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae3865358688191a1e33cfb669dc25a).
 - **Cursor**: in **Dashboard** > **Plugins & MCPs**, select **Add Marketplace** > **Import from Repo** and enter `https://github.com/Levels-fyi/levels-fyi-plugin`.
+- **Grok Build**: run `grok plugin marketplace add Levels-fyi/levels-fyi-plugin`, then `grok plugin install levels-fyi`.
+- **Gemini CLI**: run `gemini extensions install https://github.com/Levels-fyi/levels-fyi-plugin`. It adds the MCP server, without the skills.
 
 Then connect the Levels.fyi connector when asked. You can ask questions without signing in.
 

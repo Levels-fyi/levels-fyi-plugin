@@ -67,6 +67,21 @@
   "antigravity": {
     "description": "Salaries, jobs & career advice. Levels.fyi is your career companion to ensure you get paid fairly and find jobs you'll love."
   },
+  "grok": {
+    "category": "productivity",
+    "keywords": [
+      "levels.fyi",
+      "levels fyi",
+      "levels.fyi salary",
+      "levels.fyi levels",
+      "levels.fyi jobs"
+    ],
+    "domains": [
+      "levels.fyi",
+      "www.levels.fyi",
+      "mcp.levels.fyi"
+    ]
+  },
   "google": {
     "category": "Productivity",
     "description": "See real salaries and company levels, check if an offer is fair, find jobs with pay shown, and add your own pay without your name.",

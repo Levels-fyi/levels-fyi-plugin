@@ -1,0 +1,13 @@
+{
+  "name": "levels-fyi",
+  "version": "1.0.0",
+  "description": "Salaries, jobs and career insights from 1M+ salaries shared on Levels.fyi, across 100+ roles: benchmark your pay, evaluate and compare offers and counteroffers, check a raise, promotion or merit cycle, compare company levels and locations, search open jobs and add your own salary.",
+  "mcpServers": {
+    "levels-fyi": {
+      "httpUrl": "https://mcp.levels.fyi/",
+      "headers": {
+        "X-Levels-Source": "gemini-plugin/1.0.0"
+      }
+    }
+  }
+}
