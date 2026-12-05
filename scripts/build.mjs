@@ -93,15 +93,16 @@ const antigravityDescription = listing.antigravity.description;
 if (antigravityDescription.length < 120 || antigravityDescription.length > 160) {
   errors.push(`antigravity.description is ${antigravityDescription.length} chars (120–160)`);
 }
-// Grok Build (xai-org/plugin-marketplace): keywords and domains must name the brand, not generic terms.
+// Grok Build (xai-org/plugin-marketplace): domains must be ones the brand owns. Keywords may be generic topics,
+// though xAI can ask to narrow them, so keep the brand among them.
 const grok = listing.grok;
 const brandHost = new URL(listing.homepage).hostname.replace(/^www\./, '');
-const brandWord = brandHost.split('.')[0];
 if (!grok?.category || !Array.isArray(grok.keywords) || !Array.isArray(grok.domains)) {
   errors.push('listing.grok needs a category, a keywords array and a domains array');
 } else {
-  grok.keywords.filter(k => !k.toLowerCase().includes(brandWord))
-    .forEach(k => errors.push(`grok keyword "${k}" doesn't name the brand: xAI rejects generic terms`));
+  if (!grok.keywords.some(k => k.toLowerCase().includes(brandHost))) {
+    errors.push(`listing.grok.keywords must include ${brandHost}`);
+  }
   grok.domains.filter(d => d !== brandHost && !d.endsWith(`.${brandHost}`))
     .forEach(d => errors.push(`grok domain "${d}" isn't ${brandHost} or one of its subdomains`));
 }
@@ -289,8 +290,8 @@ const cursorMarketplace = {
 };
 
 // Grok Build reads Claude-format plugins. The fields follow xAI's own catalog (github.com/xai-org/plugin-marketplace):
-// a top-level description, a { type: 'local', path } source, and keywords and domains that suggest the plugin, kept
-// to the brand in listing.grok because xAI rejects generic terms. Grok reads .grok-plugin/ before .claude-plugin/.
+// a top-level description, a { type: 'local', path } source, and keywords and domains that suggest the plugin
+// (listing.grok). Grok reads .grok-plugin/ before .claude-plugin/.
 // Grok loads plugin/.mcp.json, which is built for Claude, so its MCP calls reach the server as claude-plugin
 // traffic. xAI's plugins reference describes an mcpServers override in a plugin manifest, which could send a Grok
 // header, but it is untested here. Only the homepage link carries from=grok_plugin.
